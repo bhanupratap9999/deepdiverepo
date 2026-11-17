@@ -7,16 +7,12 @@ import org.springframework.security.crypto.encrypt.Encryptors;
 import org.springframework.security.crypto.encrypt.TextEncryptor;
 
 @Configuration
-public class EncryptionConfig {
-
-    @Value("${encryption.secret-key}")
-    private String secretKey;
-
-    @Value("${encryption.salt}")
-    private String salt;
+public class CryptoConfig {
 
     @Bean
-    public TextEncryptor textEncryptor() {
-        return Encryptors.text(secretKey, salt);
+    TextEncryptor tokenEncryptor(
+            @Value("${app.token-encryptor-password}") String password,
+            @Value("${app.token-encryptor-salt}") String salt) {
+        return Encryptors.text(password, salt);
     }
 }
