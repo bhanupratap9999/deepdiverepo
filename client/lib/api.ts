@@ -70,6 +70,9 @@ export class ApiError extends Error {
 }
 
 export function getApiBaseUrl() {
+    if (typeof window !== "undefined" && window.location.hostname !== "localhost") {
+        return "";
+    }
     return process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8080";
 }
 
