@@ -1,20 +1,20 @@
 package deepdiverepo.backend.services;
 
+import java.util.Map;
+import java.util.UUID;
+
 import org.springframework.security.crypto.encrypt.TextEncryptor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import deepdiverepo.backend.entity.User;
 import deepdiverepo.backend.repository.UserRepository;
-import lombok.RequiredArgsConstructor;
 
-import java.util.Map;
-import java.util.UUID;
+import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
 public class UserService {
-
     public final UserRepository userRepository;
     public final TextEncryptor tokenEncryptor;
 
@@ -51,13 +51,10 @@ public class UserService {
     }
 
     private static Long toLong(Object value) {
-        if (value == null) return null;
-        if (value instanceof Long l) return l;
-        if (value instanceof Number n) return n.longValue();
-        try {
-            return Long.parseLong(value.toString());
-        } catch (NumberFormatException e) {
-            return null;
+        if (value instanceof Number number) {
+            return number.longValue();
         }
+        return Long.parseLong(String.valueOf(value));
     }
+
 }

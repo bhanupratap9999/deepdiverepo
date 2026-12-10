@@ -24,13 +24,14 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class SecurityConfig {
 
+    private final GithubOAuth2UserService gitHubOAuth2UserService;
+    private final AuthenticationSuccessHandler oauth2SuccessHandler;
+    private final AuthenticationFailureHandler oauth2FailureHandler;
+
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
-            CorsConfigurationSource corsConfigurationSource,
-            AuthenticationSuccessHandler oauth2SuccessHandler,
-            AuthenticationFailureHandler oauth2FailureHandler,
-            GithubOAuth2UserService githubOAuth2UserService
+            CorsConfigurationSource corsConfigurationSource
     ) throws Exception {
         http
             .cors(cors -> cors.configurationSource(corsConfigurationSource))
@@ -43,7 +44,7 @@ public class SecurityConfig {
             )
             .exceptionHandling(ex -> ex.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
             .oauth2Login(oauth -> oauth
-                .userInfoEndpoint(userInfo -> userInfo.userService(githubOAuth2UserService))
+                .userInfoEndpoint(userInfo -> userInfo.userService(gitHubOAuth2UserService))
                 .successHandler(oauth2SuccessHandler)
                 .failureHandler(oauth2FailureHandler)
             )
@@ -59,7 +60,7 @@ public class SecurityConfig {
     }
 
     @Bean
-    public AuthenticationSuccessHandler oauth2SuccessHandler(
+    public static AuthenticationSuccessHandler oauth2SuccessHandler(
             @Value("${app.frontend-url}") String frontendUrl
     ) {
         SimpleUrlAuthenticationSuccessHandler handler = new SimpleUrlAuthenticationSuccessHandler();
@@ -68,7 +69,7 @@ public class SecurityConfig {
     }
 
     @Bean
-    public AuthenticationFailureHandler oauth2FailureHandler(
+    public static AuthenticationFailureHandler oauth2FailureHandler(
             @Value("${app.frontend-url}") String frontendUrl
     ) {
         SimpleUrlAuthenticationFailureHandler handler = new SimpleUrlAuthenticationFailureHandler(frontendUrl + "/auth/error");
